@@ -311,6 +311,19 @@ h1, h2, h3, h4, h5, h6 {
       .avatar:hover {
         transform: scale(1.05);
       }
+      /* 建站时长计数 */
+      .site-age {
+        margin-top: 0.8em;
+        font-size: 0.94rem;
+        color: var(--text-color);
+      }
+
+      .site-age strong,
+      .age-counter {
+        color: var(--link-color);
+        font-weight: 600;
+      }
+
       /* 联系我：与其他分区同款卡片 */
       .contact-line {
         padding: 4px 0;
