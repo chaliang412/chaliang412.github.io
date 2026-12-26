@@ -739,8 +739,15 @@
         }
       }
     </style>
-  </head>
+  <link rel="stylesheet" href="../css/tool.css">
+</head>
   <body>
+<header id="toolTopbar" class="tool-topbar">
+  <a class="tool-back" href="../index.html">← 返回主页</a>
+  <span class="tool-title">Bessel曲线绘制工具</span>
+  <button type="button" id="toolThemeBtn" class="tool-theme-btn">夜间模式</button>
+</header>
+
     <aside class="panel" role="complementary" aria-label="控制面板">
       <div class="panel-header">
         <div class="panel-header-left">
@@ -2458,5 +2465,6 @@
         requestAnimationFrame(animLoop);
       })();
     </script>
-  </body>
+  <script src="../js/tool.js"></script>
+</body>
 </html>
