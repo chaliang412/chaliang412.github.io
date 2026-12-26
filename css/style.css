@@ -10,8 +10,8 @@ body {
     -apple-system,
     BlinkMacSystemFont,
     sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 18px; /* 霞鹜文楷字面偏小，18px 阅读更舒适 */
+  line-height: 1.75;
   -webkit-text-size-adjust: 100%;
   background-color: var(--bg-color);
   color: var(--text-color);
