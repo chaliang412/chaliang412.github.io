@@ -48,8 +48,8 @@ h1, h2, h3, h4, h5, h6 {
         --nav-bg: #f1f1f1;
         --card-shadow: rgba(0, 0, 0, 0.1);
         --hover-bg: #f0f8ff;
-        --link-color: #00bfbf; /* LaTeX xcolor cyan: rgb(0, 0.75, 0.75) */
-        --link-hover: #008f8f;
+        --link-color: #008080; /* LaTeX cyan 压暗降饱和，日间不刺眼 */
+        --link-hover: #005f5f;
       }
 
       .dark-mode {
