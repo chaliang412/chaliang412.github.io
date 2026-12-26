@@ -311,108 +311,34 @@ h1, h2, h3, h4, h5, h6 {
       .avatar:hover {
         transform: scale(1.05);
       }
-      .simple-contact {
-  font-family: "LXGW WenKai", sans-serif; /* 统一用文楷，删除Arial */
-  background-color: var(--secondary-color); /* 跟随全局次要背景色 */
-}
-        
-        .contact-title {
-  color: var(--primary-color); /* 跟随全局主色，更醒目 */
-}
-        
-        .contact-line {
-  background-color: var(--bg-color); /* 跟随全局背景色 */
-}
-        
-        .contact-icon {
-            width: 24px;
-            height: 24px;
-            margin-right: 10px;
-            font-size: 16px;
-            flex-shrink: 0;
-            transition: all 0.3s ease;
-        }
-        
-        .contact-text {
-  color: var(--text-color); /* 跟随全局文字色 */
-}
-        
-        .contact-link {
-            color: var(--link-color);
-            text-decoration: none;
-            transition: all 0.3s ease;
-        }
-        
-        /* 悬停效果 */
-        .contact-line:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            background-color: var(--hover-bg);
-        }
-        
-        .contact-line:hover .contact-icon {
-            transform: scale(1.2);
-            background-color: #3498db;
-            color: white;
-        }
-        
-        .contact-line:hover .contact-text {
-            color: var(--text-color);
-            font-weight: 500;
-        }
-        
-        .contact-link:hover {
-            color: var(--link-hover);
-            text-decoration: underline;
-        }
+      /* 联系我：与其他分区同款卡片 */
+      .contact-line {
+        background-color: var(--bg-color);
+        border-radius: 6px;
+        padding: 10px 14px;
+        margin-bottom: 10px;
+        transition: background-color 0.2s;
+      }
 
-        /* 平板设备响应式设计 */
-        @media (max-width: 768px) {
-            .simple-contact {
-                max-width: 350px;
-                padding: 12px;
-            }
-            
-            .contact-title {
-                font-size: 16px;
-            }
-            
-            .contact-text {
-                font-size: 13px;
-            }
-        }
+      .contact-line:last-child {
+        margin-bottom: 0;
+      }
 
-        /* 手机设备响应式设计 */
-        @media (max-width: 480px) {
-            .simple-contact {
-                max-width: 90%;
-                margin: 10px auto;
-                padding: 10px;
-            }
-            
-            .contact-line {
-                flex-direction: row;
-                padding: 10px;
-            }
-            
-            .contact-icon {
-                width: 20px;
-                height: 20px;
-                font-size: 14px;
-            }
-            
-            .contact-text {
-                font-size: 12px;
-            }
-        }
+      .contact-line:hover {
+        background-color: var(--hover-bg);
+      }
 
-        /* 超小屏幕手机响应式设计 */
-        @media (max-width: 320px) {
-            .simple-contact {
-                border-radius: 5px;
-            }
-            
-            .contact-line {
-                padding: 8px 5px;
-            }
-        }
+      .contact-text {
+        color: var(--text-color);
+      }
+
+      .contact-link {
+        color: var(--link-color);
+        text-decoration: none;
+      }
+
+      .contact-link:hover {
+        color: var(--link-hover);
+        text-decoration: underline;
+      }
+
