@@ -313,19 +313,7 @@ h1, h2, h3, h4, h5, h6 {
       }
       /* 联系我：与其他分区同款卡片 */
       .contact-line {
-        background-color: var(--bg-color);
-        border-radius: 6px;
-        padding: 10px 14px;
-        margin-bottom: 10px;
-        transition: background-color 0.2s;
-      }
-
-      .contact-line:last-child {
-        margin-bottom: 0;
-      }
-
-      .contact-line:hover {
-        background-color: var(--hover-bg);
+        padding: 4px 0;
       }
 
       .contact-text {
