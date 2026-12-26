@@ -157,6 +157,7 @@ h1, h2, h3, h4, h5, h6 {
       .contact-link:visited {
         color: var(--link-color);
         text-decoration: none;
+        overflow-wrap: anywhere;
         transition: color 0.2s;
       }
 
