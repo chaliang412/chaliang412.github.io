@@ -1,0 +1,97 @@
+/* 统一工具页顶栏 · 仿主页风格，尽量不干扰工具自身样式 */
+@import url("https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.6.0/style.css");
+
+.tool-topbar {
+  --tool-nav-bg: #f1f1f1;
+  --tool-text: #333333;
+  --tool-primary: #4a6fa5;
+  --tool-border: rgba(0, 0, 0, 0.08);
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 54px;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 20px;
+  background: var(--tool-nav-bg);
+  color: var(--tool-text);
+  border-bottom: 1px solid var(--tool-border);
+  box-shadow: 0 2px 5px var(--tool-border);
+  font-family: "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.tool-topbar.tool-dark {
+  --tool-nav-bg: #2a2a2a;
+  --tool-text: #f8f9fa;
+  --tool-primary: #6c8fc7;
+  --tool-border: rgba(255, 255, 255, 0.12);
+}
+
+.tool-topbar a,
+.tool-topbar button {
+  font-family: inherit;
+}
+
+.tool-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--tool-primary);
+  border-radius: 18px;
+  color: var(--tool-primary);
+  background: transparent;
+  text-decoration: none;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.tool-back:hover {
+  background: var(--tool-primary);
+  color: #ffffff;
+}
+
+.tool-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tool-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.tool-theme-btn {
+  padding: 6px 14px;
+  border: 1px solid var(--tool-primary);
+  border-radius: 18px;
+  background: var(--tool-primary);
+  color: #ffffff;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.tool-theme-btn:hover {
+  opacity: 0.88;
+}
+
+/* 为固定顶栏留出空间；只覆盖上内边距，不干扰工具原有左右/下内边距与布局 */
+body {
+  padding-top: 62px !important;
+}
+
+@media (max-width: 600px) {
+  .tool-topbar { padding: 0 10px; gap: 8px; }
+  .tool-title { font-size: 14px; }
+  .tool-back, .tool-theme-btn { padding: 5px 9px; font-size: 13px; }
+}
