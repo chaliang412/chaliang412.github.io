@@ -120,8 +120,15 @@
             color: #999;
         }
     </style>
+<link rel="stylesheet" href="../css/tool.css">
 </head>
 <body>
+<header id="toolTopbar" class="tool-topbar">
+  <a class="tool-back" href="../index.html">← 返回主页</a>
+  <span class="tool-title">网易云会员音乐解密</span>
+  <button type="button" id="toolThemeBtn" class="tool-theme-btn">夜间模式</button>
+</header>
+
     <div class="container">
         <h1>🎵 NCM 解密 · 网易云音乐</h1>
         <div class="drop-area" id="dropArea">
@@ -425,5 +432,6 @@
             return { blob: blob, filename: filename };
         }
     </script>
+<script src="../js/tool.js"></script>
 </body>
 </html>
