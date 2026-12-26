@@ -93,8 +93,15 @@
     .weekday { font-size: 2.2rem; }
   }
 </style>
+<link rel="stylesheet" href="../css/tool.css">
 </head>
 <body>
+<header id="toolTopbar" class="tool-topbar">
+  <a class="tool-back" href="../index.html">← 返回主页</a>
+  <span class="tool-title">Zeller 公式 · 星期计算器</span>
+  <button type="button" id="toolThemeBtn" class="tool-theme-btn">夜间模式</button>
+</header>
+
 <div class="wrap">
   <header>
     <h1>Zeller 公式 · 星期计算器</h1>
@@ -197,5 +204,6 @@
   $('day').value = now.getDate();
   calculate();
 </script>
+<script src="../js/tool.js"></script>
 </body>
 </html>
