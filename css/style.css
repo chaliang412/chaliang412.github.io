@@ -47,6 +47,7 @@ h1, h2, h3, h4, h5, h6 {
         --secondary-color: #f8f9fa;
         --nav-bg: #f1f1f1;
         --card-shadow: rgba(0, 0, 0, 0.1);
+        --hover-bg: #f0f8ff;
       }
 
       .dark-mode {
@@ -56,6 +57,7 @@ h1, h2, h3, h4, h5, h6 {
         --secondary-color: #2d2d2d;
         --nav-bg: #2a2a2a;
         --card-shadow: rgba(255, 255, 255, 0.1);
+        --hover-bg: #242c38;
       }
 
       .container {
@@ -324,7 +326,7 @@ h1, h2, h3, h4, h5, h6 {
         .contact-line:hover {
             transform: translateY(-3px);
             box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            background-color: #f0f8ff;
+            background-color: var(--hover-bg);
         }
         
         .contact-line:hover .contact-icon {
@@ -334,7 +336,7 @@ h1, h2, h3, h4, h5, h6 {
         }
         
         .contact-line:hover .contact-text {
-            color: #2c3e50;
+            color: var(--text-color);
             font-weight: 500;
         }
         
