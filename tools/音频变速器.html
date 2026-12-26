@@ -527,8 +527,15 @@
             .theme-toggle { top: 16px; right: 16px; width: 38px; height: 38px; font-size: 22px; }
         }
     </style>
+<link rel="stylesheet" href="../css/tool.css">
 </head>
 <body>
+<header id="toolTopbar" class="tool-topbar">
+  <a class="tool-back" href="../index.html">← 返回主页</a>
+  <span class="tool-title">音频变速器</span>
+  <button type="button" id="toolThemeBtn" class="tool-theme-btn">夜间模式</button>
+</header>
+
 
 <div class="container" id="app">
     <button class="theme-toggle" id="themeToggle" title="切换白天/夜间模式">☀️</button>
@@ -1231,5 +1238,6 @@
 
     })();
 </script>
+<script src="../js/tool.js"></script>
 </body>
 </html>
