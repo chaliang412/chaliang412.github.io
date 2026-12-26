@@ -48,6 +48,8 @@ h1, h2, h3, h4, h5, h6 {
         --nav-bg: #f1f1f1;
         --card-shadow: rgba(0, 0, 0, 0.1);
         --hover-bg: #f0f8ff;
+        --link-color: #00bfbf; /* LaTeX xcolor cyan: rgb(0, 0.75, 0.75) */
+        --link-hover: #008f8f;
       }
 
       .dark-mode {
@@ -58,6 +60,8 @@ h1, h2, h3, h4, h5, h6 {
         --nav-bg: #2a2a2a;
         --card-shadow: rgba(255, 255, 255, 0.1);
         --hover-bg: #242c38;
+        --link-color: #5cdede; /* 夜间提亮 cyan，保证对比度 */
+        --link-hover: #9af0f0;
       }
 
       .container {
@@ -144,6 +148,22 @@ h1, h2, h3, h4, h5, h6 {
         margin-top: 0;
         border-bottom: 2px solid var(--primary-color);
         padding-bottom: 10px;
+      }
+
+      /* 内容区超链接：LaTeX colorlinks=cyan 风格，夜间模式自动提亮 */
+      .card a,
+      .card a:visited,
+      .contact-link,
+      .contact-link:visited {
+        color: var(--link-color);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+
+      .card a:hover,
+      .contact-link:hover {
+        color: var(--link-hover);
+        text-decoration: underline;
       }
 
       /* 技能图表 */
@@ -317,7 +337,7 @@ h1, h2, h3, h4, h5, h6 {
 }
         
         .contact-link {
-            color: #3498db;
+            color: var(--link-color);
             text-decoration: none;
             transition: all 0.3s ease;
         }
@@ -341,7 +361,7 @@ h1, h2, h3, h4, h5, h6 {
         }
         
         .contact-link:hover {
-            color: #2980b9;
+            color: var(--link-hover);
             text-decoration: underline;
         }
 
