@@ -1,109 +1,115 @@
-/* 统一工具页顶栏 · 仿主页风格，尽量不干扰工具自身样式 */
+/* Shared navigation and page-wide theme for utility pages. */
 @import url("https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.6.0/style.css");
 
 .tool-topbar {
-  --tool-nav-bg: #f1f1f1;
-  --tool-text: #333333;
-  --tool-primary: #4a6fa5;
-  --tool-border: rgba(0, 0, 0, 0.08);
+  --tool-nav-bg: rgba(248, 250, 252, 0.94);
+  --tool-text: #273449;
+  --tool-primary: #4263a5;
+  --tool-border: rgba(25, 45, 80, 0.12);
   position: fixed;
-  top: 0; left: 0; right: 0;
-  height: 54px;
+  inset: 0 0 auto;
+  height: 58px;
   z-index: 2147483000;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 0 20px;
+  padding: 0 22px;
   background: var(--tool-nav-bg);
   color: var(--tool-text);
   border-bottom: 1px solid var(--tool-border);
-  box-shadow: 0 2px 5px var(--tool-border);
+  box-shadow: 0 8px 24px rgba(22, 34, 55, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   font-family: "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.4;
-  transition: background-color 0.3s, color 0.3s;
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
 }
 
 .tool-topbar.tool-dark {
-  --tool-nav-bg: #2a2a2a;
-  --tool-text: #f8f9fa;
-  --tool-primary: #6c8fc7;
-  --tool-border: rgba(255, 255, 255, 0.12);
+  --tool-nav-bg: rgba(20, 26, 38, 0.94);
+  --tool-text: #e8edf7;
+  --tool-primary: #9bb8f0;
+  --tool-border: rgba(225, 235, 255, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
 }
 
 .tool-topbar a,
-.tool-topbar button {
-  font-family: inherit;
-}
+.tool-topbar button { font-family: inherit; }
 
 .tool-back {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border: 1px solid var(--tool-primary);
-  border-radius: 18px;
-  color: var(--tool-primary);
+  gap: 7px;
+  padding: 7px 13px;
+  border: 1px solid var(--tool-border);
+  border-radius: 999px;
+  color: var(--tool-text);
   background: transparent;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13px;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 
-.tool-back:hover {
-  background: var(--tool-primary);
-  color: #ffffff;
-}
-
-.tool-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--tool-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: center;
-}
+.tool-back:hover { background: rgba(91, 126, 190, 0.12); border-color: var(--tool-primary); }
+.tool-title { font-size: 15px; font-weight: 650; color: var(--tool-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
 
 .tool-theme-btn {
-  width: 36px;
-  height: 36px;
+  width: 37px;
+  height: 37px;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  border: 1px solid var(--tool-primary);
+  border: 1px solid var(--tool-border);
   border-radius: 50%;
-  background: var(--tool-primary);
-  color: #ffffff;
+  background: rgba(91, 126, 190, 0.14);
+  color: var(--tool-primary);
   cursor: pointer;
-  transition: opacity 0.2s, transform 0.2s;
+  transition: background-color 0.2s, transform 0.2s, border-color 0.2s;
+}
+.tool-theme-btn .icon { width: 20px; height: 20px; }
+.tool-theme-btn:hover { background: rgba(91, 126, 190, 0.25); transform: rotate(-8deg); }
+.tool-theme-btn:focus-visible, .tool-back:focus-visible { outline: 3px solid rgba(79, 116, 190, 0.45); outline-offset: 2px; }
+
+/* Keep a common offset for the fixed toolbar, including pages with body padding rules. */
+body { padding-top: 66px !important; }
+
+/* The shared switch reaches legacy pages that do not yet define theme tokens. */
+html[data-theme="dark"]:not([data-tool-theme]) body {
+  background-color: #111722 !important;
+  color: #111827 !important;
+}
+html[data-theme="dark"]:not([data-tool-theme]) body > :not(.tool-topbar) {
+  filter: invert(1) hue-rotate(180deg);
+  transition: filter 0.25s ease;
 }
 
-.tool-theme-btn .icon {
-  width: 22px;
-  height: 22px;
+/* PDF裁剪 starts with a dark palette; invert its content only for the light setting. */
+html[data-theme="light"][data-tool-theme="native-dark"] body {
+  background-color: #f2f4f8 !important;
+  color: #e8eaf0 !important;
 }
-
-.tool-theme-btn:hover {
-  opacity: 0.88;
-  transform: scale(1.06);
-}
-
-/* 为固定顶栏留出空间；只覆盖上内边距，不干扰工具原有左右/下内边距与布局 */
-body {
-  padding-top: 62px !important;
+html[data-theme="light"][data-tool-theme="native-dark"] body > :not(.tool-topbar) {
+  filter: invert(1) hue-rotate(180deg);
+  transition: filter 0.25s ease;
 }
 
 @media (max-width: 600px) {
-  .tool-topbar { padding: 0 10px; gap: 8px; }
-  .tool-title { font-size: 14px; }
-  .tool-back { padding: 5px 9px; font-size: 13px; }
-  .tool-theme-btn { width: 32px; height: 32px; }
-  .tool-theme-btn .icon { width: 20px; height: 20px; }
+  .tool-topbar { padding: 0 10px; gap: 8px; height: 54px; }
+  .tool-title { font-size: 13px; }
+  .tool-back { padding: 6px 9px; font-size: 12px; }
+  .tool-theme-btn { width: 33px; height: 33px; }
+  .tool-theme-btn .icon { width: 18px; height: 18px; }
+  body { padding-top: 62px !important; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-topbar, .tool-back, .tool-theme-btn, html[data-theme] body > :not(.tool-topbar) { transition: none; }
+}
+
