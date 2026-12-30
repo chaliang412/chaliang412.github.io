@@ -82,7 +82,7 @@ body { padding-top: 66px !important; }
 
 /* The shared switch reaches legacy pages that do not yet define theme tokens. */
 html[data-theme="dark"]:not([data-tool-theme]) body {
-  background-color: #111722 !important;
+  background: #111722 !important;
   color: #111827 !important;
 }
 html[data-theme="dark"]:not([data-tool-theme]) body > :not(.tool-topbar) {
@@ -92,7 +92,7 @@ html[data-theme="dark"]:not([data-tool-theme]) body > :not(.tool-topbar) {
 
 /* PDF裁剪 starts with a dark palette; invert its content only for the light setting. */
 html[data-theme="light"][data-tool-theme="native-dark"] body {
-  background-color: #f2f4f8 !important;
+  background: #f2f4f8 !important;
   color: #e8eaf0 !important;
 }
 html[data-theme="light"][data-tool-theme="native-dark"] body > :not(.tool-topbar) {
