@@ -29,13 +29,24 @@
   let index = 0;
   let enabled = false;
   let seeking = false;
+  let wantPlay = false;
+  let pendingSeekRatio = null;
   let hideTimer = 0;
+  let playToken = 0;
+  let stallTimer = 0;
+  let retriedToken = 0;
+  const warmers = [];
 
   audio.muted = false;
   audio.volume = 1;
+  audio.preload = "none";
 
   function currentTrack() {
     return tracks[index];
+  }
+
+  function trackSrc(track) {
+    return encodeURI(track.src);
   }
 
   function formatTime(seconds) {
@@ -46,15 +57,68 @@
     return m + ":" + s;
   }
 
+  function mediaDuration() {
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      return audio.duration;
+    }
+    if (audio.seekable && audio.seekable.length) {
+      const end = audio.seekable.end(audio.seekable.length - 1);
+      if (Number.isFinite(end) && end > 0) return end;
+    }
+    return 0;
+  }
+
+  function rangeContains(list, time) {
+    if (!list || !list.length) return false;
+    for (let i = 0; i < list.length; i++) {
+      if (time >= list.start(i) - 0.3 && time <= list.end(i) + 0.3) return true;
+    }
+    return false;
+  }
+
+  function canSeekTo(time) {
+    if (rangeContains(audio.seekable, time) && audio.seekable.end(audio.seekable.length - 1) > 0) {
+      return true;
+    }
+    const duration = mediaDuration();
+    if (!duration || !audio.buffered || !audio.buffered.length) return false;
+    const bufferedEnd = audio.buffered.end(audio.buffered.length - 1);
+    return bufferedEnd >= duration - 0.4 && time <= bufferedEnd + 0.3;
+  }
+
+  function isBuffering() {
+    return enabled && wantPlay && (audio.readyState < 2 || (audio.paused && audio.networkState === 2));
+  }
+
   function updateProgress() {
-    const duration = audio.duration;
+    const duration = mediaDuration();
     const current = audio.currentTime || 0;
-    const ratio = duration ? current / duration : 0;
+    let ratio = 0;
+
+    if (seeking) {
+      ratio = Number(progress.value) / 1000;
+    } else if (pendingSeekRatio != null) {
+      ratio = pendingSeekRatio;
+    } else if (duration) {
+      ratio = current / duration;
+    }
+
+    if (!Number.isFinite(ratio) || ratio < 0) ratio = 0;
+    if (ratio > 1) ratio = 1;
+
     progress.style.setProperty("--progress", (ratio * 100).toFixed(2) + "%");
     if (!seeking) {
-      progress.value = duration ? String(Math.round(ratio * 1000)) : "0";
+      progress.value = String(Math.round(ratio * 1000));
     }
-    timeEl.textContent = formatTime(current) + " / " + formatTime(duration);
+
+    if (duration) {
+      const shown = seeking || pendingSeekRatio != null ? ratio * duration : current;
+      timeEl.textContent = formatTime(shown) + " / " + formatTime(duration);
+    } else if (enabled) {
+      timeEl.textContent = "加载中";
+    } else {
+      timeEl.textContent = "0:00 / 0:00";
+    }
   }
 
   function setToggleState() {
@@ -70,43 +134,114 @@
       return;
     }
 
-    const playing = !audio.paused;
+    const buffering = isBuffering();
+    const playing = wantPlay && !audio.paused;
     toggle.innerHTML = playing ? pauseIcon : playIcon;
     const label = playing ? "暂停背景音乐" : "继续播放背景音乐";
     toggle.title = label;
     toggle.setAttribute("aria-label", label);
     toggle.setAttribute("aria-pressed", playing ? "true" : "false");
     player.classList.add("is-enabled");
-    player.classList.toggle("is-playing", playing);
-    pauseBtn.textContent = playing ? "暂停" : "继续";
+    player.classList.toggle("is-playing", playing && !buffering);
+    pauseBtn.textContent = buffering ? "加载中" : playing ? "暂停" : "继续";
     titleEl.textContent = currentTrack().title;
     updateProgress();
+  }
+
+  function applyPendingSeek() {
+    if (pendingSeekRatio == null) return;
+    const duration = mediaDuration();
+    if (!duration) return;
+    const nextTime = Math.min(Math.max(pendingSeekRatio * duration, 0), Math.max(duration - 0.05, 0));
+    if (!canSeekTo(nextTime)) return;
+    try {
+      audio.currentTime = nextTime;
+    } catch (err) {
+      return;
+    }
+    if (Math.abs((audio.currentTime || 0) - nextTime) <= 1.25) {
+      pendingSeekRatio = null;
+    }
+  }
+
+  function warmPlaylist() {
+    tracks.forEach((track, trackIndex) => {
+      if (trackIndex === index) return;
+      const src = trackSrc(track);
+      if (warmers.some((warmer) => warmer.dataset.src === src)) return;
+      const warmer = new Audio();
+      warmer.preload = "auto";
+      warmer.muted = true;
+      warmer.dataset.src = src;
+      warmer.src = src;
+      warmers.push(warmer);
+    });
+  }
+
+  function clearStallWatch() {
+    clearTimeout(stallTimer);
+    stallTimer = 0;
+  }
+
+  function watchForStall(token) {
+    clearStallWatch();
+    stallTimer = setTimeout(() => {
+      if (token !== playToken || !wantPlay) return;
+      if (audio.readyState >= 2 && audio.currentTime > 0) return;
+      if (retriedToken === token) {
+        setToggleState();
+        return;
+      }
+      retriedToken = token;
+      const src = trackSrc(currentTrack());
+      audio.src = src;
+      audio.load();
+      playCurrent(token);
+    }, 8000);
   }
 
   function loadTrack(nextIndex) {
     index = (nextIndex + tracks.length) % tracks.length;
-    audio.src = encodeURI(currentTrack().src);
-    audio.load();
+    pendingSeekRatio = null;
+    seeking = false;
+    const src = trackSrc(currentTrack());
+    if (audio.getAttribute("src") !== src) {
+      audio.src = src;
+    } else {
+      audio.currentTime = 0;
+    }
     titleEl.textContent = currentTrack().title;
     updateProgress();
   }
 
-  function wait(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-  }
-
-  async function playCurrent() {
+  async function playCurrent(existingToken) {
+    const token = existingToken || ++playToken;
+    wantPlay = true;
     audio.muted = false;
     audio.volume = 1;
+    audio.preload = "auto";
+    setToggleState();
+    watchForStall(token);
     try {
       await audio.play();
-      await wait(350);
-      if (audio.paused) {
-        await audio.play();
-      }
     } catch (err) {
+      if (token !== playToken) return;
+      if (err && (err.name === "AbortError" || err.name === "NotAllowedError")) {
+        if (err.name === "NotAllowedError") {
+          titleEl.textContent = "播放失败，请再点一次";
+          wantPlay = false;
+        }
+        setToggleState();
+        return;
+      }
       titleEl.textContent = "播放失败，请再点一次";
+      wantPlay = false;
+      setToggleState();
+      return;
     }
+    if (token !== playToken) return;
+    applyPendingSeek();
+    warmPlaylist();
     setToggleState();
   }
 
@@ -131,6 +266,18 @@
     }, 180);
   }
 
+  function beginSeek() {
+    seeking = true;
+  }
+
+  function finishSeek() {
+    const ratio = Number(progress.value) / 1000;
+    seeking = false;
+    pendingSeekRatio = ratio;
+    applyPendingSeek();
+    updateProgress();
+  }
+
   player.addEventListener("mouseenter", openPanel);
   player.addEventListener("mouseleave", scheduleClosePanel);
   player.addEventListener("focusin", openPanel);
@@ -142,11 +289,13 @@
       await enableAndPlay();
       return;
     }
-    if (audio.paused) {
-      await playCurrent();
-    } else {
+    if (wantPlay && !audio.paused) {
+      wantPlay = false;
+      clearStallWatch();
       audio.pause();
       setToggleState();
+    } else {
+      await playCurrent();
     }
   });
 
@@ -155,11 +304,13 @@
       await enableAndPlay();
       return;
     }
-    if (audio.paused) {
-      await playCurrent();
-    } else {
+    if (wantPlay && !audio.paused) {
+      wantPlay = false;
+      clearStallWatch();
       audio.pause();
       setToggleState();
+    } else {
+      await playCurrent();
     }
   });
 
@@ -172,19 +323,20 @@
     await playCurrent();
   });
 
-  progress.addEventListener("pointerdown", () => {
-    seeking = true;
-  });
+  progress.addEventListener("pointerdown", beginSeek);
   progress.addEventListener("input", () => {
-    if (!audio.duration) return;
-    const nextTime = (Number(progress.value) / 1000) * audio.duration;
-    progress.style.setProperty("--progress", ((Number(progress.value) / 1000) * 100).toFixed(2) + "%");
-    timeEl.textContent = formatTime(nextTime) + " / " + formatTime(audio.duration);
-  });
-  progress.addEventListener("change", () => {
-    if (audio.duration) {
-      audio.currentTime = (Number(progress.value) / 1000) * audio.duration;
+    const ratio = Number(progress.value) / 1000;
+    const duration = mediaDuration();
+    progress.style.setProperty("--progress", (ratio * 100).toFixed(2) + "%");
+    if (duration) {
+      timeEl.textContent = formatTime(ratio * duration) + " / " + formatTime(duration);
     }
+  });
+  progress.addEventListener("change", finishSeek);
+  progress.addEventListener("pointerup", () => {
+    if (seeking) finishSeek();
+  });
+  progress.addEventListener("pointercancel", () => {
     seeking = false;
     updateProgress();
   });
@@ -195,8 +347,40 @@
     await playCurrent();
   });
 
-  audio.addEventListener("loadedmetadata", updateProgress);
-  audio.addEventListener("timeupdate", updateProgress);
+  audio.addEventListener("loadedmetadata", () => {
+    applyPendingSeek();
+    updateProgress();
+  });
+  audio.addEventListener("durationchange", () => {
+    applyPendingSeek();
+    updateProgress();
+  });
+  audio.addEventListener("canplay", () => {
+    applyPendingSeek();
+    setToggleState();
+  });
+  audio.addEventListener("playing", () => {
+    clearStallWatch();
+    applyPendingSeek();
+    warmPlaylist();
+    setToggleState();
+  });
+  audio.addEventListener("waiting", setToggleState);
+  audio.addEventListener("timeupdate", () => {
+    applyPendingSeek();
+    updateProgress();
+  });
+  audio.addEventListener("progress", () => {
+    applyPendingSeek();
+    updateProgress();
+  });
   audio.addEventListener("play", setToggleState);
   audio.addEventListener("pause", setToggleState);
+  audio.addEventListener("error", () => {
+    if (!enabled) return;
+    clearStallWatch();
+    titleEl.textContent = "播放失败，请再点一次";
+    wantPlay = false;
+    setToggleState();
+  });
 })();

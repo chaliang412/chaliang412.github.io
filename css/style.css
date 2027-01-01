@@ -234,8 +234,12 @@ h1, h2, h3, h4, h5, h6 {
         right: 20px;
         z-index: 1000;
         display: flex;
-        align-items: center;
+        align-items: flex-end;
         gap: 8px;
+      }
+
+      .music-player .toggle-btn:hover {
+        transform: none;
       }
 
       .music-panel {
