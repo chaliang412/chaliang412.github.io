@@ -34,8 +34,10 @@
   let hideTimer = 0;
   let playToken = 0;
   let stallTimer = 0;
+  let prefetchTimer = 0;
   let retriedToken = 0;
-  const warmers = [];
+  let lastBufferedEnd = 0;
+  let preloader = null;
 
   audio.muted = false;
   audio.volume = 1;
@@ -43,6 +45,10 @@
 
   function currentTrack() {
     return tracks[index];
+  }
+
+  function nextTrack() {
+    return tracks[(index + 1) % tracks.length];
   }
 
   function trackSrc(track) {
@@ -68,6 +74,22 @@
     return 0;
   }
 
+  function bufferedEnd() {
+    if (!audio.buffered || !audio.buffered.length) return 0;
+    return audio.buffered.end(audio.buffered.length - 1);
+  }
+
+  function bufferedAhead() {
+    const current = audio.currentTime || 0;
+    if (!audio.buffered || !audio.buffered.length) return 0;
+    for (let i = 0; i < audio.buffered.length; i++) {
+      if (current >= audio.buffered.start(i) - 0.25 && current <= audio.buffered.end(i) + 0.25) {
+        return Math.max(0, audio.buffered.end(i) - current);
+      }
+    }
+    return 0;
+  }
+
   function rangeContains(list, time) {
     if (!list || !list.length) return false;
     for (let i = 0; i < list.length; i++) {
@@ -82,12 +104,18 @@
     }
     const duration = mediaDuration();
     if (!duration || !audio.buffered || !audio.buffered.length) return false;
-    const bufferedEnd = audio.buffered.end(audio.buffered.length - 1);
-    return bufferedEnd >= duration - 0.4 && time <= bufferedEnd + 0.3;
+    return bufferedEnd() >= duration - 0.4 && time <= bufferedEnd() + 0.3;
   }
 
   function isBuffering() {
     return enabled && wantPlay && (audio.readyState < 2 || (audio.paused && audio.networkState === 2));
+  }
+
+  function currentTrackSettled() {
+    const duration = mediaDuration();
+    if (audio.networkState === 1 && audio.readyState >= 3) return true;
+    if (duration && bufferedEnd() >= duration - 0.4) return true;
+    return bufferedAhead() >= 15;
   }
 
   function updateProgress() {
@@ -164,18 +192,45 @@
     }
   }
 
-  function warmPlaylist() {
-    tracks.forEach((track, trackIndex) => {
-      if (trackIndex === index) return;
-      const src = trackSrc(track);
-      if (warmers.some((warmer) => warmer.dataset.src === src)) return;
-      const warmer = new Audio();
-      warmer.preload = "auto";
-      warmer.muted = true;
-      warmer.dataset.src = src;
-      warmer.src = src;
-      warmers.push(warmer);
-    });
+  function stopPreloader() {
+    if (!preloader) return;
+    preloader.removeAttribute("src");
+    preloader.load();
+    preloader = null;
+  }
+
+  function clearPrefetchTimer() {
+    clearTimeout(prefetchTimer);
+    prefetchTimer = 0;
+  }
+
+  function prefetchNextTrack() {
+    if (!enabled) return;
+    const src = trackSrc(nextTrack());
+    if (src === trackSrc(currentTrack())) return;
+    if (preloader && preloader.dataset.src === src) return;
+    stopPreloader();
+    preloader = new Audio();
+    preloader.preload = "auto";
+    preloader.muted = true;
+    preloader.dataset.src = src;
+    preloader.src = src;
+  }
+
+  function schedulePrefetchNext() {
+    if (!enabled || prefetchTimer || (preloader && preloader.dataset.src === trackSrc(nextTrack()))) {
+      return;
+    }
+    const attempt = () => {
+      prefetchTimer = 0;
+      if (!enabled || !wantPlay) return;
+      if (currentTrackSettled()) {
+        prefetchNextTrack();
+        return;
+      }
+      prefetchTimer = setTimeout(attempt, 1200);
+    };
+    prefetchTimer = setTimeout(attempt, 600);
   }
 
   function clearStallWatch() {
@@ -185,26 +240,33 @@
 
   function watchForStall(token) {
     clearStallWatch();
+    lastBufferedEnd = bufferedEnd();
     stallTimer = setTimeout(() => {
       if (token !== playToken || !wantPlay) return;
       if (audio.readyState >= 2 && audio.currentTime > 0) return;
+      if (bufferedEnd() > lastBufferedEnd + 0.2) {
+        watchForStall(token);
+        return;
+      }
       if (retriedToken === token) {
         setToggleState();
         return;
       }
       retriedToken = token;
-      const src = trackSrc(currentTrack());
-      audio.src = src;
       audio.load();
       playCurrent(token);
-    }, 8000);
+    }, 10000);
   }
 
   function loadTrack(nextIndex) {
     index = (nextIndex + tracks.length) % tracks.length;
     pendingSeekRatio = null;
     seeking = false;
+    clearPrefetchTimer();
     const src = trackSrc(currentTrack());
+    if (preloader && preloader.dataset.src === src) {
+      stopPreloader();
+    }
     if (audio.getAttribute("src") !== src) {
       audio.src = src;
     } else {
@@ -241,7 +303,7 @@
     }
     if (token !== playToken) return;
     applyPendingSeek();
-    warmPlaylist();
+    schedulePrefetchNext();
     setToggleState();
   }
 
@@ -292,6 +354,7 @@
     if (wantPlay && !audio.paused) {
       wantPlay = false;
       clearStallWatch();
+      clearPrefetchTimer();
       audio.pause();
       setToggleState();
     } else {
@@ -307,6 +370,7 @@
     if (wantPlay && !audio.paused) {
       wantPlay = false;
       clearStallWatch();
+      clearPrefetchTimer();
       audio.pause();
       setToggleState();
     } else {
@@ -359,10 +423,11 @@
     applyPendingSeek();
     setToggleState();
   });
+  audio.addEventListener("canplaythrough", schedulePrefetchNext);
   audio.addEventListener("playing", () => {
     clearStallWatch();
     applyPendingSeek();
-    warmPlaylist();
+    schedulePrefetchNext();
     setToggleState();
   });
   audio.addEventListener("waiting", setToggleState);
@@ -373,6 +438,7 @@
   audio.addEventListener("progress", () => {
     applyPendingSeek();
     updateProgress();
+    schedulePrefetchNext();
   });
   audio.addEventListener("play", setToggleState);
   audio.addEventListener("pause", setToggleState);
