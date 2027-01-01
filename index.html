@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>茶凉凉凉凉丶的主页</title>
         <!-- 引入外部CSS文件 -->
-    <link rel="stylesheet" href="css/style.css?v=20270101b">
+    <link rel="stylesheet" href="css/style.css?v=20270101c">
      <!-- 加载MathJax库 -->
 <script>
 MathJax = {
@@ -125,15 +125,17 @@ MathJax = {
 
     <!-- 背景音乐：需手动开启，避免误触出声 -->
     <div class="music-player" id="musicPlayer">
-      <div class="music-panel" id="musicPanel" hidden>
-        <p class="music-kicker">正在播放</p>
-        <p class="music-title" id="musicTitle">尚未开始</p>
+      <div class="music-panel" id="musicPanel">
+        <p class="music-title" id="musicTitle">点击播放</p>
+        <div class="music-progress-row">
+          <input class="music-progress" id="musicProgress" type="range" min="0" max="1000" value="0" step="1" aria-label="播放进度">
+          <span class="music-time" id="musicTime">0:00 / 0:00</span>
+        </div>
         <div class="music-actions">
-          <button type="button" class="music-action-btn" id="musicPauseBtn">暂停</button>
+          <button type="button" class="music-action-btn" id="musicPauseBtn">播放</button>
           <button type="button" class="music-action-btn" id="musicNextBtn">下一首</button>
         </div>
       </div>
-      <div class="music-hint" id="musicHint">点击播放</div>
       <button id="musicToggle" class="toggle-btn" type="button" title="点击开启背景音乐" aria-label="点击开启背景音乐" aria-pressed="false">
         <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M8 6.5v11L18 12 8 6.5z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
@@ -173,7 +175,7 @@ MathJax = {
 
     <script src="js/nav.js"></script>
 <script src="js/darkMode.js?v=20261227c"></script>
-<script src="js/musicPlayer.js?v=20270101b"></script>
+<script src="js/musicPlayer.js?v=20270101c"></script>
 <script src="js/backToTop.js"></script>
 <script src="js/copy.js"></script>
 <script src="js/siteAge.js"></script>
