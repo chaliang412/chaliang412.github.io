@@ -244,7 +244,7 @@
     stallTimer = setTimeout(() => {
       if (token !== playToken || !wantPlay) return;
       if (audio.readyState >= 2 && audio.currentTime > 0) return;
-      if (bufferedEnd() > lastBufferedEnd + 0.2) {
+      if (audio.networkState === 2 || bufferedEnd() > lastBufferedEnd + 0.2) {
         watchForStall(token);
         return;
       }
