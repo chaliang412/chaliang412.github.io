@@ -37,6 +37,8 @@
   let prefetchTimer = 0;
   let retriedToken = 0;
   let lastBufferedEnd = 0;
+  let lastReadyState = 0;
+  let lastProgressAt = 0;
   let preloader = null;
 
   audio.muted = false;
@@ -108,14 +110,24 @@
   }
 
   function isBuffering() {
-    return enabled && wantPlay && (audio.readyState < 2 || (audio.paused && audio.networkState === 2));
+    if (!enabled || !wantPlay) return false;
+    if (audio.currentTime > 0.15 && audio.readyState >= 2) return false;
+    return audio.readyState < 2 || (audio.paused && audio.networkState === 2);
   }
 
   function currentTrackSettled() {
     const duration = mediaDuration();
-    if (audio.networkState === 1 && audio.readyState >= 3) return true;
-    if (duration && bufferedEnd() >= duration - 0.4) return true;
-    return bufferedAhead() >= 15;
+    return Boolean(duration && bufferedEnd() >= duration - 0.4);
+  }
+
+  function noteLoadProgress() {
+    const ready = audio.readyState;
+    const buffered = bufferedEnd();
+    if (ready > lastReadyState || buffered > lastBufferedEnd + 0.05 || audio.currentTime > 0.05) {
+      lastReadyState = ready;
+      lastBufferedEnd = buffered;
+      lastProgressAt = Date.now();
+    }
   }
 
   function updateProgress() {
@@ -142,6 +154,8 @@
     if (duration) {
       const shown = seeking || pendingSeekRatio != null ? ratio * duration : current;
       timeEl.textContent = formatTime(shown) + " / " + formatTime(duration);
+    } else if (enabled && audio.currentTime > 0) {
+      timeEl.textContent = formatTime(current) + " / 加载中";
     } else if (enabled) {
       timeEl.textContent = "加载中";
     } else {
@@ -240,22 +254,29 @@
 
   function watchForStall(token) {
     clearStallWatch();
+    lastReadyState = audio.readyState;
     lastBufferedEnd = bufferedEnd();
-    stallTimer = setTimeout(() => {
+    lastProgressAt = Date.now();
+    const tick = () => {
       if (token !== playToken || !wantPlay) return;
+      noteLoadProgress();
       if (audio.readyState >= 2 && audio.currentTime > 0) return;
-      if (audio.networkState === 2 || bufferedEnd() > lastBufferedEnd + 0.2) {
-        watchForStall(token);
+      if (Date.now() - lastProgressAt < 7000) {
+        stallTimer = setTimeout(tick, 1500);
         return;
       }
       if (retriedToken === token) {
+        titleEl.textContent = "播放失败，请再点一次";
         setToggleState();
         return;
       }
       retriedToken = token;
+      stopPreloader();
       audio.load();
+      lastProgressAt = Date.now();
       playCurrent(token);
-    }, 10000);
+    };
+    stallTimer = setTimeout(tick, 4000);
   }
 
   function loadTrack(nextIndex) {
@@ -269,6 +290,7 @@
     }
     if (audio.getAttribute("src") !== src) {
       audio.src = src;
+      audio.load();
     } else {
       audio.currentTime = 0;
     }
@@ -430,12 +452,17 @@
     schedulePrefetchNext();
     setToggleState();
   });
-  audio.addEventListener("waiting", setToggleState);
+  audio.addEventListener("waiting", () => {
+    stopPreloader();
+    clearPrefetchTimer();
+    setToggleState();
+  });
   audio.addEventListener("timeupdate", () => {
     applyPendingSeek();
     updateProgress();
   });
   audio.addEventListener("progress", () => {
+    noteLoadProgress();
     applyPendingSeek();
     updateProgress();
     schedulePrefetchNext();
